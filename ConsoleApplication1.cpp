@@ -1,4 +1,4 @@
-//#include <SFML/Graphics.hpp>
+#include <SFML/Graphics.hpp>
 #include <optional>
 
 enum Key { NONE, LEFT, RIGHT, DOWN, ROTATE, DROP };
