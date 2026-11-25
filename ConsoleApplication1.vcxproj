@@ -111,14 +111,14 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Users\tahaa\Downloads\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\LHCICSPM2419207\Downloads\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include;C:\Users\tahaa\Downloads\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <UseDynamicDebugging>false</UseDynamicDebugging>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Users\tahaa\Downloads\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>C:\Users\LHCICSPM2419207\Downloads\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib;C:\Users\tahaa\Downloads\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>sfml-graphics-d.lib;
 sfml-window-d.lib;
 sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -136,13 +136,13 @@ sfml-system-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Users\LHCICSPM2419207\Downloads\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\LHCICSPM2419207\Downloads\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include;C:\Users\LHCICSPM2419207\Downloads\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include</AdditionalIncludeDirectories>
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Users\LHCICSPM2419207\Downloads\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>C:\Users\LHCICSPM2419207\Downloads\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib;C:\Users\LHCICSPM2419207\Downloads\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib</AdditionalLibraryDirectories>
       <AdditionalDependencies>
       </AdditionalDependencies>
     </Link>

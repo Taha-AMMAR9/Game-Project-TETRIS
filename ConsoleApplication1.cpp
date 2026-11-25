@@ -1,7 +1,66 @@
-//#include <SFML/Graphics.hpp>
+#include <SFML/Graphics.hpp>
+#include <fstream>
+#include <iostream>
 #include <optional>
+using namespace std;
 
 enum Key { NONE, LEFT, RIGHT, DOWN, ROTATE, DROP };
+
+//feature 8 game savegame.txt
+void saveGame()
+{
+    std::ofstream fout("savegame.txt");
+    if (!fout)
+        return;
+
+    // Line 1: Score, lines cleared, and current level
+    fout << score << " " << linesCleared << " " << level << "\n";
+    // Line 2: Next piece index (0 to 6)
+    fout << next_Piece << "\n";
+
+    // Lines 3 to 22: The 20x10 board grid
+    for (int r = 0; r < ROWS; r++)
+    {
+        for (int c = 0; c < COLS; c++)
+        {
+            fout << board[r][c] << (c < COLS - 1 ? " " : "");
+        }
+        fout << "\n";
+    }
+    fout.close();
+}
+// Returns true if a valid save existed and loaded, false otherwise
+bool loadGame()
+{
+    std::ifstream fin("savegame.txt");
+    if (!fin)
+        return false;
+
+    // Checking , file is empty or not
+    if (!(fin >> score >> linesCleared >> level))
+        return false;
+
+    if (!(fin >> next_Piece))
+        return false;
+
+    for (int r = 0; r < ROWS; r++)
+    {
+        for (int c = 0; c < COLS; c++)
+        {
+            if (!(fin >> board[r][c]))
+                return false;
+        }
+    }
+    fin.close();
+    return true;
+}
+
+// Empty savegame.txt when a game ends
+void clearSave()
+{
+    std::ofstream fout("savegame.txt", std::ios::trunc);
+    fout.close();
+}
 
 int main()
 {
