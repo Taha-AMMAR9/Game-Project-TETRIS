@@ -2,8 +2,72 @@
 #include <fstream>
 #include <iostream>
 #include <optional>
+#include <string>
 using namespace std;
 
+const int ROWS = 20, COLS = 10;
+const float CELL = 30.f;
+const float BOARD_X = 20.f, BOARD_Y = 20.f;
+int board[ROWS][COLS] = { 0 };
+int score = 0;
+int linesCleared = 0;
+int level = 1;
+int next_Piece = 0;
+
+sf::Color colors[8] = {
+    sf::Color(25, 25, 45),   // 0: empty
+    sf::Color::Cyan,         // 1: I
+    sf::Color::Yellow,       // 2: O
+    sf::Color(170, 90, 255), // 3: T
+    sf::Color::Green,        // 4: S
+    sf::Color::Red,          // 5: Z
+    sf::Color::Blue,         // 6: J
+    sf::Color(255, 150, 0)   // 7: L
+};
+// Feature 6: Level, speed, and game over values
+const int START_SPEED = 30;   // level 1 drops 1 row every 30 frames
+const int MAX_SPEED = 5;      // fastest drop limit
+const int SPEED_CHANGE = 5;   // 5 frames faster each level
+const int START_ROW = 0;
+const int START_COL = 3;
+
+int dropSpeed = START_SPEED;
+bool gameOver = false;
+// feature 6 :Update level every 10 lines and increase drop speed
+void updateLevel()
+{
+    level = (linesCleared / 10) + 1;
+
+    dropSpeed = START_SPEED - (level - 1) * SPEED_CHANGE;
+    if (dropSpeed < MAX_SPEED)
+    {
+        dropSpeed = MAX_SPEED;
+    }
+}
+// Feature 6: Check if a new piece is blocked at the top (row 0, col 3)
+void checkGameOver(const char shape[4][4])
+{
+    for (int r = 0; r < 4; r++)
+    {
+        for (int c = 0; c < 4; c++)
+        {
+            if (shape[r][c] == '#')
+            {
+                int row = START_ROW + r;
+                int col = START_COL + c;
+
+                if (row >= 0 && row < ROWS && col >= 0 && col < COLS)
+                {
+                    if (board[row][col] != 0)
+                    {
+                        gameOver = true;
+                        return;
+                    }
+                }
+            }
+        }
+    }
+}
 enum Key { NONE, LEFT, RIGHT, DOWN, ROTATE, DROP };
 
 //feature 8 game savegame.txt
@@ -29,7 +93,7 @@ void saveGame()
     }
     fout.close();
 }
-// Returns true if a valid save existed and loaded, false otherwise
+// Feature 8:Returns true if a valid save existed and loaded, false otherwise
 bool loadGame()
 {
     std::ifstream fin("savegame.txt");
@@ -55,7 +119,7 @@ bool loadGame()
     return true;
 }
 
-// Empty savegame.txt when a game ends
+// feature 8:Empty savegame.txt when a game ends
 void clearSave()
 {
     std::ofstream fout("savegame.txt", std::ios::trunc);
@@ -67,22 +131,6 @@ int main()
     sf::RenderWindow window(sf::VideoMode({ 520, 640 }), "Tetris");
     window.setFramerateLimit(60);
 
-    const int ROWS = 20, COLS = 10;
-    const float CELL = 30.f;
-    const float BOARD_X = 20.f, BOARD_Y = 20.f;
-
-    sf::Color colors[8] = {
-        sf::Color(25, 25, 45),   // 0: empty
-        sf::Color::Cyan,         // 1: I
-        sf::Color::Yellow,       // 2: O
-        sf::Color(170, 90, 255), // 3: T
-        sf::Color::Green,        // 4: S
-        sf::Color::Red,          // 5: Z
-        sf::Color::Blue,         // 6: J
-        sf::Color(255, 150, 0)   // 7: L
-    };
-
-    int board[ROWS][COLS] = {};  // all cells empty
 
     sf::RectangleShape block({ CELL - 2, CELL - 2 });
 
