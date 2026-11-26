@@ -1,4 +1,6 @@
 #include <SFML/Graphics.hpp>
+#include <fstream>
+#include <iostream>
 #include <optional>
 #include <string>
 using namespace std;
@@ -13,7 +15,7 @@ int level = 1;
 int next_Piece = 0;
 
 sf::Color colors[8] = {
-    sf::Color(25, 25, 45),   // 0: empty
+    sf::Color(25, 25, 45),   // 0: empty 
     sf::Color::Cyan,         // 1: I
     sf::Color::Yellow,       // 2: O
     sf::Color(170, 90, 255), // 3: T
@@ -64,6 +66,35 @@ void checkGameOver(const char shape[4][4])
                 }
             }
         }
+    }
+}
+// Feature 6: Draw score, lines, and level on the right side panel
+void drawSidePanel(sf::RenderWindow& window, const sf::Font& font)
+{
+    const float PANEL_X = 350.f;
+
+    string labels[3] = { "SCORE", "LINES", "LEVEL" };
+    int values[3] = { score, linesCleared, level };
+
+    sf::Text text(font);
+
+    for (int i = 0; i < 3; i++)
+    {
+        float y = 40.f + i * 90.f;
+
+        // Draw SCORE / LINES / LEVEL
+        text.setString(labels[i]);
+        text.setCharacterSize(18);
+        text.setFillColor(sf::Color(180, 190, 210));
+        text.setPosition({ PANEL_X, y });
+        window.draw(text);
+
+        // Draw number below it
+        text.setString(to_string(values[i]));
+        text.setCharacterSize(28);
+        text.setFillColor(sf::Color::White);
+        text.setPosition({ PANEL_X, y + 24.f });
+        window.draw(text);
     }
 }
 enum Key { NONE, LEFT, RIGHT, DOWN, ROTATE, DROP };
@@ -126,6 +157,13 @@ void clearSave()
 
 int main()
 {
+    //load font for side panel
+    sf::Font font;
+    if (!font.openFromFile("arial.ttf"))
+    {
+        cout << "Error: arial.ttf not found!" << endl;
+        return 1;
+    }
     sf::RenderWindow window(sf::VideoMode({ 520, 640 }), "Tetris");
     window.setFramerateLimit(60);
 
