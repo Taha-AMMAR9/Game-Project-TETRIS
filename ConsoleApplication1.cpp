@@ -13,6 +13,7 @@ int score = 0;
 int linesCleared = 0;
 int level = 1;
 int next_Piece = 0;
+char pieces[7][4][4] = { 0 };// added for testing , sample value
 
 sf::Color colors[8] = {
     sf::Color(25, 25, 45),   // 0: empty 
@@ -96,6 +97,28 @@ void drawSidePanel(sf::RenderWindow& window, const sf::Font& font)
         text.setPosition({ PANEL_X, y + 24.f });
         window.draw(text);
     }
+        // Next Option 
+        text.setString("NEXT");
+        text.setCharacterSize(18);
+        text.setFillColor(sf::Color(180, 190, 210));
+        text.setPosition({ PANEL_X, 320.f });
+        window.draw(text);
+      
+
+        sf::RectangleShape block({ CELL - 2, CELL - 2 });
+        block.setFillColor(colors[next_Piece + 1]);
+
+        for (int r = 0; r < 4; r++)
+        {
+            for (int c = 0; c < 4; c++)
+            {
+                if (pieces[next_Piece][r][c] == '#')
+                {
+                    block.setPosition({ PANEL_X + c * CELL, 355.f + r * CELL });
+                    window.draw(block);
+                }
+            }
+        }
 }
 enum Key { NONE, LEFT, RIGHT, DOWN, ROTATE, DROP };
 
@@ -216,6 +239,7 @@ int main()
                 window.draw(block);
             }
         }
+        drawSidePanel(window, font);
         window.display();
     }
 }
