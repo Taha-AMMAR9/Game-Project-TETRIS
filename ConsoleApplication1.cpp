@@ -42,6 +42,13 @@ sf::Color colors[8] = {
     sf::Color(0, 0, 240),
     sf::Color(240, 160, 0)
 };
+
+// for Feature 7: Game states using named constants as required by manual
+const int MENU = 0;
+const int PLAYING = 1;
+const int GAME_OVER = 2;
+int gameState = MENU;
+
 // This function Draws text on the menu
 void drawText(sf::RenderWindow& window, const sf::Font& font, const string& str, int size, sf::Color color, float x, float y)
 {
@@ -242,10 +249,29 @@ enum Key { NONE, LEFT, RIGHT, DOWN, ROTATE, DROP };
 
 
 
-// starting feature 8
+// Feature 7: Reset everything for a brand-new game
+void startNewGame()
+{
+    for (int r = 0; r < ROWS; r++)
+        for (int c = 0; c < COLS; c++)
+            board[r][c] = 0;
 
-
-
+    score = 0;
+    linesCleared = 0;
+    level = 1;
+    dropSpeed = START_SPEED;
+    gameOver = false;
+    spawnPiece();
+    checkGameOver(shape);
+}
+// Feature 7:main menu (New Game, Continue, Exit)
+void drawMenu(sf::RenderWindow& window, const sf::Font& font)
+{
+    drawText(window, font, "TETRIS", 48, sf::Color::Cyan, 170.f, 140.f);
+    drawText(window, font, "1. New Game (N)", 22, sf::Color::White, 155.f, 260.f);
+    drawText(window, font, "2. Continue (C)", 22, sf::Color(180, 190, 210), 155.f, 310.f);
+    drawText(window, font, "3. Exit (Esc)", 22, sf::Color(150, 150, 150), 155.f, 360.f);
+}
 //feature 8 saves the game in savegame.txt
 void saveGame()
 {
@@ -304,6 +330,57 @@ void clearSave()
     fout.close();
 }
 
+void updatePlaying(Key pressedKey)
+{
+    if (pressedKey == LEFT && canPlace(shape, pieceRow, pieceCol - 1))
+        pieceCol--;
+
+    if (pressedKey == RIGHT && canPlace(shape, pieceRow, pieceCol + 1))
+        pieceCol++;
+
+    if (pressedKey == DOWN)
+    {
+        if (canPlace(shape, pieceRow + 1, pieceCol))
+            pieceRow++;
+        else
+        {
+            lockPiece();
+            updateLevel();
+            spawnPiece();
+            checkGameOver(shape);
+        }
+    }
+
+    if (pressedKey == ROTATE)
+    {
+        char newshape[4][4];
+        rotateShape(shape, newshape);
+
+        if (canPlace(newshape, pieceRow, pieceCol))
+        {
+            for (int r = 0; r < 4; r++)
+                for (int c = 0; c < 4; c++)
+                    shape[r][c] = newshape[r][c];
+        }
+    }
+}
+void drawPlaying(sf::RenderWindow& window, const sf::Font& font)
+{
+    sf::RectangleShape block({ CELL - 2, CELL - 2 });
+
+    for (int r = 0; r < ROWS; r++)
+    {
+        for (int c = 0; c < COLS; c++)
+        {
+            block.setFillColor(colors[board[r][c]]);
+            block.setPosition({ BOARD_X + c * CELL + 1, BOARD_Y + r * CELL + 1 });
+            window.draw(block);
+        }
+    }
+    drawPiece(window);
+    drawSidePanel(window, font);
+}
+
 int main()
 {
     // CHANGES IN MAIN:
@@ -326,8 +403,6 @@ int main()
 
     sf::RectangleShape block({ CELL - 2, CELL - 2 });
 
-    spawnPiece();
-
     while (window.isOpen())
     {
         Key pressedKey = NONE;
@@ -336,73 +411,56 @@ int main()
         {
             if (event->is<sf::Event::Closed>())
                 window.close();
-            else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
+            else if (event->is<sf::Event::KeyPressed>())
             {
-                if (key->code == sf::Keyboard::Key::Left || key->code == sf::Keyboard::Key::A)
-                    pressedKey = LEFT;
-                else if (key->code == sf::Keyboard::Key::Right || key->code == sf::Keyboard::Key::D)
-                    pressedKey = RIGHT;
-                else if (key->code == sf::Keyboard::Key::Down || key->code == sf::Keyboard::Key::S)
-                    pressedKey = DOWN;
-                else if (key->code == sf::Keyboard::Key::Up || key->code == sf::Keyboard::Key::W)
-                    pressedKey = ROTATE;
-                else if (key->code == sf::Keyboard::Key::Space)
-                    pressedKey = DROP;
-                else if (key->code == sf::Keyboard::Key::Escape)
-                    window.close();
-            }
-        }
-
-        if (pressedKey == LEFT && canPlace(shape, pieceRow, pieceCol - 1))
-            pieceCol--;
-
-        if (pressedKey == RIGHT && canPlace(shape, pieceRow, pieceCol + 1))
-            pieceCol++;
-
-        if (pressedKey == DOWN)
-        {
-            if (canPlace(shape, pieceRow + 1, pieceCol))
-                pieceRow++;
-            else
-            {
-                lockPiece();
-                updateLevel();
-                spawnPiece();
-                checkGameOver(shape);
-            }
-        }
-
-        if (pressedKey == ROTATE)
-        {
-            char newshape[4][4];
-            rotateShape(shape, newshape);
-
-            if (canPlace(newshape, pieceRow, pieceCol))
-            {
-                for (int r = 0; r < 4; r++)
+                if (gameState == MENU)
                 {
-                    for (int c = 0; c < 4; c++)
+                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::N) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Num1))
                     {
-                        shape[r][c] = newshape[r][c];
+                        startNewGame();
+                        gameState = PLAYING;
+                    }
+                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Num2))
+                    {
+                        if (loadGame())
+                        {
+                            updateLevel();
+                            spawnPiece();
+                            gameState = PLAYING;
+                        }
+                    }
+                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Num3))
+                        window.close();
+                }
+                else if (gameState == PLAYING)
+                {
+                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A)) pressedKey = LEFT;
+                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) pressedKey = RIGHT;
+                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S)) pressedKey = DOWN;
+                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W)) pressedKey = ROTATE;
+                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space)) pressedKey = DROP;
+                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape))
+                    {
+                        saveGame();
+                        gameState = MENU;
                     }
                 }
             }
         }
 
         window.clear(sf::Color::Black);
-        for (int r = 0; r < ROWS; r++)
-        {
-            for (int c = 0; c < COLS; c++)
-            {
-                int value = board[r][c];
 
-                block.setFillColor(colors[value]);
-                block.setPosition({ BOARD_X + c * CELL + 1, BOARD_Y + r * CELL + 1 });
-                window.draw(block);
-            }
+        switch (gameState)
+        {
+        case MENU:
+            drawMenu(window, font);
+            break;
+        case PLAYING:
+            updatePlaying(pressedKey);
+            drawPlaying(window, font);
+            break;
         }
-        drawPiece(window);
-        drawSidePanel(window, font);
+
         window.display();
     }
 }
