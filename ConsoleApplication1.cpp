@@ -9,6 +9,7 @@ const int ROWS = 20, COLS = 10;
 const float CELL = 30.f;
 const float BOARD_X = 20.f, BOARD_Y = 20.f;
 const float PANEL_X = 350.f;
+
 int board[ROWS][COLS] = { 0 };
 int score = 0;
 int linesCleared = 0;
@@ -26,6 +27,16 @@ sf::Color colors[8] = {
     sf::Color(0, 0, 240),
     sf::Color(240, 160, 0)
 };
+
+// Feature 6: Level, speed, and game over values
+const int START_SPEED = 30;   // level 1 drops 1 row every 30 frames
+const int MAX_SPEED = 5;      // fastest drop limit
+const int SPEED_CHANGE = 5;   // 5 frames faster each level
+const int START_ROW = 0;
+const int START_COL = 3;
+
+int dropSpeed = START_SPEED;
+bool gameOver = false;
 
 bool loadPieces()
 {
@@ -54,34 +65,68 @@ bool loadPieces()
     return true;
 }
 
-void drawSidePanel(sf::RenderWindow& window, sf::Font& font)
+// Feature 6: Update level every 10 lines and increase drop speed
+void updateLevel()
+{
+    level = (linesCleared / 10) + 1;
+
+    dropSpeed = START_SPEED - (level - 1) * SPEED_CHANGE;
+    if (dropSpeed < MAX_SPEED)
+    {
+        dropSpeed = MAX_SPEED;
+    }
+}
+
+// Feature 6: Check if a new piece is blocked at the top (row 0, col 3)
+void checkGameOver(const char shape[4][4])
+{
+    for (int r = 0; r < 4; r++)
+    {
+        for (int c = 0; c < 4; c++)
+        {
+            if (shape[r][c] == '#')
+            {
+                int row = START_ROW + r;
+                int col = START_COL + c;
+
+                if (row >= 0 && row < ROWS && col >= 0 && col < COLS)
+                {
+                    if (board[row][col] != 0)
+                    {
+                        gameOver = true;
+                        return;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Helper function to draw text on screen
+void drawText(sf::RenderWindow& window, const sf::Font& font, const string& str, int size, sf::Color color, float x, float y)
 {
     sf::Text text(font);
+    text.setString(str);
+    text.setCharacterSize(size);
+    text.setFillColor(color);
+    text.setPosition({ x, y });
+    window.draw(text);
+}
+
+// Feature 6: Draw score, lines, level, and next piece on the right side panel
+void drawSidePanel(sf::RenderWindow& window, const sf::Font& font)
+{
     string labels[3] = { "SCORE", "LINES", "LEVEL" };
     int values[3] = { score, linesCleared, level };
 
     for (int i = 0; i < 3; i++)
     {
-        float y = 40.f + i * 80.f;
-
-        text.setString(labels[i]);
-        text.setCharacterSize(18);
-        text.setFillColor(sf::Color(180, 190, 210));
-        text.setPosition({ PANEL_X, y });
-        window.draw(text);
-
-        text.setString(to_string(values[i]));
-        text.setCharacterSize(24);
-        text.setFillColor(sf::Color::White);
-        text.setPosition({ PANEL_X, y + 24.f });
-        window.draw(text);
+        float y = 40.f + i * 90.f;
+        drawText(window, font, labels[i], 18, sf::Color(180, 190, 210), PANEL_X, y);
+        drawText(window, font, to_string(values[i]), 28, sf::Color::White, PANEL_X, y + 24.f);
     }
 
-    text.setString("NEXT");
-    text.setCharacterSize(18);
-    text.setFillColor(sf::Color(180, 190, 210));
-    text.setPosition({ PANEL_X, 320.f });
-    window.draw(text);
+    drawText(window, font, "NEXT", 18, sf::Color(180, 190, 210), PANEL_X, 320.f);
 
     sf::RectangleShape block({ CELL - 2, CELL - 2 });
     block.setFillColor(colors[next_Piece + 1]);
@@ -101,6 +146,7 @@ void drawSidePanel(sf::RenderWindow& window, sf::Font& font)
 
 enum Key { NONE, LEFT, RIGHT, DOWN, ROTATE, DROP };
 
+//Feature 8
 void saveGame()
 {
     std::ofstream fout("savegame.txt");
@@ -120,7 +166,7 @@ void saveGame()
     }
     fout.close();
 }
-
+// feature 8
 bool loadGame()
 {
     std::ifstream fin("savegame.txt");
@@ -144,7 +190,7 @@ bool loadGame()
     fin.close();
     return true;
 }
-
+//feature 8
 void clearSave()
 {
     std::ofstream fout("savegame.txt", std::ios::trunc);
