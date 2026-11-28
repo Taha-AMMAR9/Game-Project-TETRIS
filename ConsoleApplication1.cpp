@@ -69,14 +69,12 @@ bool loadPieces()
 void updateLevel()
 {
     level = (linesCleared / 10) + 1;
-
     dropSpeed = START_SPEED - (level - 1) * SPEED_CHANGE;
     if (dropSpeed < MAX_SPEED)
     {
         dropSpeed = MAX_SPEED;
     }
 }
-
 // Feature 6: Check if a new piece is blocked at the top (row 0, col 3)
 void checkGameOver(const char shape[4][4])
 {
@@ -146,57 +144,59 @@ void drawSidePanel(sf::RenderWindow& window, const sf::Font& font)
 
 enum Key { NONE, LEFT, RIGHT, DOWN, ROTATE, DROP };
 
-//Feature 8
+//feature 8 game savegame.txt
 void saveGame()
 {
     std::ofstream fout("savegame.txt");
     if (!fout)
         return;
-
+    // Line 1: Score, lines cleared, and current level
     fout << score << " " << linesCleared << " " << level << "\n";
-    fout << next_Piece << "\n";
-
+    // Line 2: Next piece index (0 to 6)
+    fout << next_Piece << endl;
+    // Lines 3 to 22: 20x10 board 
     for (int r = 0; r < ROWS; r++)
     {
         for (int c = 0; c < COLS; c++)
         {
             fout << board[r][c] << (c < COLS - 1 ? " " : "");
         }
-        fout << "\n";
+        fout << endl;
+
     }
     fout.close();
 }
-// feature 8
+// Feature 8:Returns true if a valid save existed and loaded, false otherwise
 bool loadGame()
 {
     std::ifstream fin("savegame.txt");
     if (!fin)
         return false;
-
+    // Checking , file is empty or not
     if (!(fin >> score >> linesCleared >> level))
         return false;
 
     if (!(fin >> next_Piece))
         return false;
-
     for (int r = 0; r < ROWS; r++)
     {
         for (int c = 0; c < COLS; c++)
         {
+
             if (!(fin >> board[r][c]))
+
                 return false;
         }
     }
     fin.close();
     return true;
 }
-//feature 8
+// feature 8:Empty savegame.txt when a game ends
 void clearSave()
 {
     std::ofstream fout("savegame.txt", std::ios::trunc);
     fout.close();
 }
-
 int main()
 {
     if (!loadPieces())
