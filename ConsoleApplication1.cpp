@@ -69,6 +69,16 @@ void checkGameOver(const char shape[4][4])
         }
     }
 }
+//function to draw text on screen
+void drawText(sf::RenderWindow& window, const sf::Font& font, const string& str, int size, sf::Color color, float x, float y)
+{
+    sf::Text text(font);
+    text.setString(str);
+    text.setCharacterSize(size);
+    text.setFillColor(color);
+    text.setPosition({ x, y });
+    window.draw(text);
+}
 // Feature 6: Draw score, lines, and level on the right side panel
 void drawSidePanel(sf::RenderWindow& window, const sf::Font& font)
 {
@@ -77,48 +87,29 @@ void drawSidePanel(sf::RenderWindow& window, const sf::Font& font)
     string labels[3] = { "SCORE", "LINES", "LEVEL" };
     int values[3] = { score, linesCleared, level };
 
-    sf::Text text(font);
-
     for (int i = 0; i < 3; i++)
     {
         float y = 40.f + i * 90.f;
-
-        // Draw SCORE / LINES / LEVEL
-        text.setString(labels[i]);
-        text.setCharacterSize(18);
-        text.setFillColor(sf::Color(180, 190, 210));
-        text.setPosition({ PANEL_X, y });
-        window.draw(text);
-
-        // Draw number below it
-        text.setString(to_string(values[i]));
-        text.setCharacterSize(28);
-        text.setFillColor(sf::Color::White);
-        text.setPosition({ PANEL_X, y + 24.f });
-        window.draw(text);
+        drawText(window, font, labels[i], 18, sf::Color(180, 190, 210), PANEL_X, y);
+        drawText(window, font, to_string(values[i]), 28, sf::Color::White, PANEL_X, y + 24.f);
     }
-        // Next Option 
-        text.setString("NEXT");
-        text.setCharacterSize(18);
-        text.setFillColor(sf::Color(180, 190, 210));
-        text.setPosition({ PANEL_X, 320.f });
-        window.draw(text);
-      
 
-        sf::RectangleShape block({ CELL - 2, CELL - 2 });
-        block.setFillColor(colors[next_Piece + 1]);
+    drawText(window, font, "NEXT", 18, sf::Color(180, 190, 210), PANEL_X, 320.f);
 
-        for (int r = 0; r < 4; r++)
+    sf::RectangleShape block({ CELL - 2, CELL - 2 });
+    block.setFillColor(colors[next_Piece + 1]);
+
+    for (int r = 0; r < 4; r++)
+    {
+        for (int c = 0; c < 4; c++)
         {
-            for (int c = 0; c < 4; c++)
+            if (pieces[next_Piece][r][c] == '#')
             {
-                if (pieces[next_Piece][r][c] == '#')
-                {
-                    block.setPosition({ PANEL_X + c * CELL, 355.f + r * CELL });
-                    window.draw(block);
-                }
+                block.setPosition({ PANEL_X + c * CELL, 355.f + r * CELL });
+                window.draw(block);
             }
         }
+    }
 }
 enum Key { NONE, LEFT, RIGHT, DOWN, ROTATE, DROP };
 
