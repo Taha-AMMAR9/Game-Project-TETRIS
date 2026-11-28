@@ -1,0 +1,14 @@
+{
+  "tool": "ma-sfml",
+  "linkedAt": "2026-11-28T09:53:23.628Z",
+  "sfmlPath": "C:\\Users\\Hafiz Muhammad Usman\\.ma-sfml-cache\\SFML-3.1.0-windows-vc17-64-bit\\SFML-3.1.0",
+  "sfmlVersion": "3.1.0",
+  "projectName": "Game-Project-TETRIS",
+  "ide": "vs",
+  "propsFile": "C:\\Users\\Hafiz Muhammad Usman\\source\\repos\\Game-Project-TETRIS\\ma-sfml.props",
+  "vcxprojPath": "C:\\Users\\Hafiz Muhammad Usman\\source\\repos\\Game-Project-TETRIS\\ConsoleApplication1.vcxproj",
+  "configFiles": [
+    "ma-sfml.props"
+  ],
+  "stub": null
+}
