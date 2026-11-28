@@ -4,12 +4,18 @@
 #include <optional>
 #include <string>
 using namespace std;
-
+// variables for board sizs
 const int ROWS = 20, COLS = 10;
 const float CELL = 30.f;
 const float BOARD_X = 20.f, BOARD_Y = 20.f;
 const float PANEL_X = 350.f;
-const float PANEL_X = 350.f;
+
+// variables for falling blocks basically feature 6
+const int START_SPEED = 30;   // level 1 drops 1 row every 30 frames
+const int MAX_SPEED = 5;      // fastest drop limit
+const int SPEED_CHANGE = 5;   // 5 frames faster each level
+const int START_ROW = 0;
+const int START_COL = 3;
 
 int board[ROWS][COLS] = { 0 };
 int score = 0;
@@ -17,6 +23,14 @@ int linesCleared = 0;
 int level = 1;
 int next_Piece = 0;
 char pieces[7][4][4] = { 0 };
+
+int currentPiece = 0;
+char shape[4][4] = { 0 };
+int pieceRow = 0;
+int pieceCol = 3;
+
+int dropSpeed = START_SPEED;
+bool gameOver = false;
 
 sf::Color colors[8] = {
     sf::Color(25, 25, 45),
@@ -28,79 +42,7 @@ sf::Color colors[8] = {
     sf::Color(0, 0, 240),
     sf::Color(240, 160, 0)
 };
-
-// Feature 6: Level, speed, and game over values
-const int START_SPEED = 30;   // level 1 drops 1 row every 30 frames
-const int MAX_SPEED = 5;      // fastest drop limit
-const int SPEED_CHANGE = 5;   // 5 frames faster each level
-const int START_ROW = 0;
-const int START_COL = 3;
-
-bool loadPieces()
-int dropSpeed = START_SPEED;
-bool gameOver = false;
-
-bool loadPieces()
-{
-    ifstream fin("pieces.txt");
-    if (!fin)
-        return false;
-
-    int count;
-    if (!(fin >> count))
-        return false;
-
-    for (int p = 0; p < 7; p++)
-    {
-        for (int r = 0; r < 4; r++)
-        {
-            for (int c = 0; c < 4; c++)
-            {
-                char ch;
-                if (!(fin >> ch))
-                    return false;
-                pieces[p][r][c] = ch;
-            }
-        }
-    }
-    fin.close();
-    return true;
-}
-
-// Feature 6: Update level every 10 lines and increase drop speed
-void updateLevel()
-{
-    ifstream fin("pieces.txt");
-    if (!fin)
-        return false;
-
-    int count;
-    if (!(fin >> count))
-        return false;
-
-    for (int p = 0; p < 7; p++)
-    level = (linesCleared / 10) + 1;
-    dropSpeed = START_SPEED - (level - 1) * SPEED_CHANGE;
-    if (dropSpeed < MAX_SPEED)
-    {
-        for (int r = 0; r < 4; r++)
-        {
-            for (int c = 0; c < 4; c++)
-            {
-                char ch;
-                if (!(fin >> ch))
-                    return false;
-                pieces[p][r][c] = ch;
-            }
-        }
-    }
-    fin.close();
-    return true;
-}
-
-void drawSidePanel(sf::RenderWindow& window, sf::Font& font)
-
-// Helper function to draw text on screen
+// This function Draws text on the menu
 void drawText(sf::RenderWindow& window, const sf::Font& font, const string& str, int size, sf::Color color, float x, float y)
 {
     sf::Text text(font);
@@ -110,6 +52,160 @@ void drawText(sf::RenderWindow& window, const sf::Font& font, const string& str,
     text.setPosition({ x, y });
     window.draw(text);
 }
+//FEATURE 2:  function is loading the pieces from the text file "Pieces"
+bool loadPieces()
+{
+    ifstream fin("pieces.txt");
+    if (!fin)
+        return false;
+
+    int count;
+    if (!(fin >> count))
+        return false;
+
+    for (int p = 0; p < 7; p++)
+    {
+        for (int r = 0; r < 4; r++)
+        {
+            for (int c = 0; c < 4; c++)
+            {
+                char ch;
+                if (!(fin >> ch))
+                    return false;
+                pieces[p][r][c] = ch;
+            }
+        }
+    }
+    fin.close();
+    return true;
+}
+// This function Draws every shape from pieces text file
+void drawPiece(sf::RenderWindow& window)
+{
+    sf::RectangleShape block({ CELL - 2, CELL - 2 });
+    block.setFillColor(colors[currentPiece + 1]);
+
+    for (int i = 0; i < 4; i++)
+    {
+        for (int j = 0; j < 4; j++)
+        {
+            if (shape[i][j] == '#')
+            {
+                block.setPosition({ BOARD_X + (pieceCol + j) * CELL + 1, BOARD_Y + (pieceRow + i) * CELL + 1 });
+                window.draw(block);
+            }
+        }
+    }
+}
+// STARTING FEATURE 3
+// FEATURE 3 : Drawpiece function draws a function from pieces file and this function spawns it in game
+void spawnPiece()
+{
+    currentPiece = 0;
+
+    for (int i = 0; i < 4; i++)
+    {
+        for (int j = 0; j < 4; j++)
+        {
+            shape[i][j] = pieces[currentPiece][i][j];
+        }
+    }
+
+    pieceRow = START_ROW;
+    pieceCol = START_COL;
+}
+//FEATURE 3 : CHECKS WHERE  PIECES CAN BE PLACED 
+bool canPlace(char shape[4][4], int row, int col)
+{
+    for (int r = 0; r < 4; r++)
+    {
+        for (int c = 0; c < 4; c++)
+        {
+            if (shape[r][c] == '#')
+            {
+                int boardrow = row + r;
+                int boardcol = col + c;
+
+                if (boardcol < 0 || boardcol >= COLS)
+                    return false;
+                if (boardrow >= ROWS)
+                    return false;
+                if (boardrow >= 0 && board[boardrow][boardcol] != 0)
+                    return false;
+            }
+        }
+    }
+    return true;
+}
+
+//FEATURE 3 : ROTATES THE SHAPE
+void rotateShape(char shape[4][4], char newshape[4][4])
+{
+    for (int r = 0; r < 4; r++)
+    {
+        for (int c = 0; c < 4; c++)
+        {
+            newshape[r][c] = shape[3 - c][r];
+        }
+    }
+}
+//STARTING FEATURE 4 OF FALLING AND LOCKING THE SHAPES 
+
+//LOCKIN THE SHAPES
+
+void lockPiece()
+{
+    for (int r = 0; r < 4; r++)
+    {
+        for (int c = 0; c < 4; c++)
+        {
+            if (shape[r][c] == '#')
+            {
+                int boardrow = pieceRow + r;
+                int boardcol = pieceCol + c;
+                board[boardrow][boardcol] = currentPiece + 1;
+            }
+        }
+    }
+}
+// Feature 6: Update level every 10 lines and increase drop speed
+void updateLevel()
+{
+    level = (linesCleared / 10) + 1;
+
+    dropSpeed = START_SPEED - (level - 1) * SPEED_CHANGE;
+    if (dropSpeed < MAX_SPEED)
+    {
+        dropSpeed = MAX_SPEED;
+    }
+}
+
+// Feature 6: Check if a new piece is blocked at the top (row 0, col 3)
+void checkGameOver(const char shape[4][4])
+{
+    for (int r = 0; r < 4; r++)
+    {
+        for (int c = 0; c < 4; c++)
+        {
+            if (shape[r][c] == '#')
+            {
+                int row = START_ROW + r;
+                int col = START_COL + c;
+
+                if (row >= 0 && row < ROWS && col >= 0 && col < COLS)
+                {
+                    if (board[row][col] != 0)
+                    {
+                        gameOver = true;
+                        return;
+                    }
+                }
+            }
+        }
+    }
+}
+
+
 
 // Feature 6: Draw score, lines, level, and next piece on the right side panel
 void drawSidePanel(sf::RenderWindow& window, const sf::Font& font)
@@ -119,44 +215,12 @@ void drawSidePanel(sf::RenderWindow& window, const sf::Font& font)
 
     for (int i = 0; i < 3; i++)
     {
-        float y = 40.f + i * 80.f;
         float y = 40.f + i * 90.f;
         drawText(window, font, labels[i], 18, sf::Color(180, 190, 210), PANEL_X, y);
         drawText(window, font, to_string(values[i]), 28, sf::Color::White, PANEL_X, y + 24.f);
     }
 
     drawText(window, font, "NEXT", 18, sf::Color(180, 190, 210), PANEL_X, 320.f);
-
-        text.setString(labels[i]);
-        text.setCharacterSize(18);
-        text.setFillColor(sf::Color(180, 190, 210));
-        text.setPosition({ PANEL_X, y });
-        window.draw(text);
-    sf::RectangleShape block({ CELL - 2, CELL - 2 });
-    block.setFillColor(colors[next_Piece + 1]);
-
-    for (int r = 0; r < 4; r++)
-    {
-        for (int c = 0; c < 4; c++)
-        {
-            if (pieces[next_Piece][r][c] == '#')
-            {
-                block.setPosition({ PANEL_X + c * CELL, 355.f + r * CELL });
-                window.draw(block);
-            }
-        }
-        text.setString(to_string(values[i]));
-        text.setCharacterSize(24);
-        text.setFillColor(sf::Color::White);
-        text.setPosition({ PANEL_X, y + 24.f });
-        window.draw(text);
-    }
-
-    text.setString("NEXT");
-    text.setCharacterSize(18);
-    text.setFillColor(sf::Color(180, 190, 210));
-    text.setPosition({ PANEL_X, 320.f });
-    window.draw(text);
 
     sf::RectangleShape block({ CELL - 2, CELL - 2 });
     block.setFillColor(colors[next_Piece + 1]);
@@ -176,15 +240,24 @@ void drawSidePanel(sf::RenderWindow& window, const sf::Font& font)
 
 enum Key { NONE, LEFT, RIGHT, DOWN, ROTATE, DROP };
 
+
+
+// starting feature 8
+
+
+
+//feature 8 saves the game in savegame.txt
 void saveGame()
 {
     std::ofstream fout("savegame.txt");
     if (!fout)
         return;
+
     // Line 1: Score, lines cleared, and current level
     fout << score << " " << linesCleared << " " << level << "\n";
     // Line 2: Next piece index (0 to 6)
-    fout << next_Piece << endl;
+    fout << next_Piece << "\n";
+
     // Lines 3 to 22: 20x10 board 
     for (int r = 0; r < ROWS; r++)
     {
@@ -192,12 +265,12 @@ void saveGame()
         {
             fout << board[r][c] << (c < COLS - 1 ? " " : "");
         }
-        fout << endl;
-
+        fout << "\n";
     }
     fout.close();
 }
 
+// Feature 8:Returns true if a valid save existed and loaded, false otherwise
 bool loadGame()
 {
     std::ifstream fin("savegame.txt");
@@ -210,13 +283,12 @@ bool loadGame()
 
     if (!(fin >> next_Piece))
         return false;
+
     for (int r = 0; r < ROWS; r++)
     {
         for (int c = 0; c < COLS; c++)
         {
-
             if (!(fin >> board[r][c]))
-
                 return false;
         }
     }
@@ -224,14 +296,19 @@ bool loadGame()
     return true;
 }
 
+//feature 8
 // feature 8:Empty savegame.txt when a game ends
 void clearSave()
 {
     std::ofstream fout("savegame.txt", std::ios::trunc);
     fout.close();
 }
+
 int main()
 {
+    // CHANGES IN MAIN:
+    //1) NOW THE GAME CAN ALSO E OPERATED WITH WSAD KEYS
+    //2) CALLING MY NEW FUNCTIONS OF FEATURE 3 AND PREVIOUS FUNCTION 2
     if (!loadPieces())
     {
         cout << "Error: pieces.txt not found or invalid!" << endl;
@@ -249,7 +326,7 @@ int main()
 
     sf::RectangleShape block({ CELL - 2, CELL - 2 });
 
-    int testRow = 0, testCol = 4;
+    spawnPiece();
 
     while (window.isOpen())
     {
@@ -261,13 +338,13 @@ int main()
                 window.close();
             else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
             {
-                if (key->code == sf::Keyboard::Key::Left)
+                if (key->code == sf::Keyboard::Key::Left || key->code == sf::Keyboard::Key::A)
                     pressedKey = LEFT;
-                else if (key->code == sf::Keyboard::Key::Right)
+                else if (key->code == sf::Keyboard::Key::Right || key->code == sf::Keyboard::Key::D)
                     pressedKey = RIGHT;
-                else if (key->code == sf::Keyboard::Key::Down)
+                else if (key->code == sf::Keyboard::Key::Down || key->code == sf::Keyboard::Key::S)
                     pressedKey = DOWN;
-                else if (key->code == sf::Keyboard::Key::Up)
+                else if (key->code == sf::Keyboard::Key::Up || key->code == sf::Keyboard::Key::W)
                     pressedKey = ROTATE;
                 else if (key->code == sf::Keyboard::Key::Space)
                     pressedKey = DROP;
@@ -276,9 +353,41 @@ int main()
             }
         }
 
-        if (pressedKey == LEFT && testCol > 0) testCol--;
-        if (pressedKey == RIGHT && testCol < COLS - 1) testCol++;
-        if (pressedKey == DOWN && testRow < ROWS - 1) testRow++;
+        if (pressedKey == LEFT && canPlace(shape, pieceRow, pieceCol - 1))
+            pieceCol--;
+
+        if (pressedKey == RIGHT && canPlace(shape, pieceRow, pieceCol + 1))
+            pieceCol++;
+
+        if (pressedKey == DOWN)
+        {
+            if (canPlace(shape, pieceRow + 1, pieceCol))
+                pieceRow++;
+            else
+            {
+                lockPiece();
+                updateLevel();
+                spawnPiece();
+                checkGameOver(shape);
+            }
+        }
+
+        if (pressedKey == ROTATE)
+        {
+            char newshape[4][4];
+            rotateShape(shape, newshape);
+
+            if (canPlace(newshape, pieceRow, pieceCol))
+            {
+                for (int r = 0; r < 4; r++)
+                {
+                    for (int c = 0; c < 4; c++)
+                    {
+                        shape[r][c] = newshape[r][c];
+                    }
+                }
+            }
+        }
 
         window.clear(sf::Color::Black);
         for (int r = 0; r < ROWS; r++)
@@ -286,13 +395,13 @@ int main()
             for (int c = 0; c < COLS; c++)
             {
                 int value = board[r][c];
-                if (r == testRow && c == testCol) value = 3;
 
                 block.setFillColor(colors[value]);
                 block.setPosition({ BOARD_X + c * CELL + 1, BOARD_Y + r * CELL + 1 });
                 window.draw(block);
             }
         }
+        drawPiece(window);
         drawSidePanel(window, font);
         window.display();
     }
