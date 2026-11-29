@@ -232,6 +232,45 @@ void checkGameOver(const char shape[4][4])
 }
 
 
+//function to check if a row is completely filled or not
+bool isrowfull(int r) {
+    for (int c = 0;c < COLS;c++) {
+        if (board[r][c] == 0) {
+            return false;
+        }
+        
+    }
+    return true;
+}
+
+//FEATRE 5 : FUNCTION WHICH CLEAR THE LINES IFA ROW IS FILLED
+void clearLines()
+{
+    int cleared = 0;
+
+    for (int r = ROWS - 1; r >= 0; r--)
+    {
+        if (isrowfull(r))
+        {
+            for (int k = r; k > 0; k--)
+                for (int c = 0; c < COLS; c++)
+                    board[k][c] = board[k - 1][c];
+
+            for (int c = 0; c < COLS; c++)
+                board[0][c] = 0;
+
+            cleared++;
+            r++;
+        }
+    }
+
+    if (cleared == 1) score += 100;
+    else if (cleared == 2) score += 300;
+    else if (cleared == 3) score += 500;
+    else if (cleared == 4) score += 800;
+
+    linesCleared += cleared;
+}
 void fallDown()
 {
     if (canPlace(shape, pieceRow + 1, pieceCol))
@@ -241,6 +280,7 @@ void fallDown()
     else
     {
         lockPiece();
+        clearLines();
         spawnPiece();
         updateLevel();
         checkGameOver(shape);
@@ -258,7 +298,13 @@ void SpaceDown()
         pieceRow++;
     }
     lockPiece();
+    clearLines();
+    updateLevel();
     spawnPiece();
+    checkGameOver(shape);
+    if (gameOver) {
+        gameState = GAME_OVER;
+    }
 }
 
 
@@ -534,7 +580,7 @@ int main()
 
     sf::RenderWindow window(sf::VideoMode({ 520, 640 }), "Tetris", sf::Style::Titlebar | sf::Style::Close);
     window.setFramerateLimit(60);
-
+    srand(time(0));
     while (window.isOpen())
     {
         while (const std::optional event = window.pollEvent())
@@ -568,4 +614,5 @@ int main()
 
         window.display();
     }
+  
 }
