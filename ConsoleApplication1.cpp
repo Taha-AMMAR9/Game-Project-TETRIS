@@ -192,49 +192,7 @@ void lockPiece()
         }
     }
 }
-//Loading Shape for New Piece
-void loadShape(int p)
-{
-    for (int i = 0;i < 4;i++) {
-        for (int j = 0;j < 4;j++)
-            shape[i][j] = pieces[p][i][j];
-    }
-}
-//Spawning new piece
-void SpawnNewPiece()
-{
-    currentPiece = next_Piece;
-    next_Piece = rand() % 7;
-    pieceRow = 0;
-    pieceCol = 3;
-    loadShape(currentPiece);
-
-}
 //FAlling Down the piece
-void fallDown()
-{
-    if (canPlace(shape, pieceRow + 1, pieceCol))
-    {
-        pieceRow++;
-    }
-    else
-    {
-        lockPiece();
-        SpawnNewPiece();
-        /*updateLevel();*/
-        /*checkGameOver(shape);*/
-    }
-}
-//Down AT Space
-void SpaceDown()
-{
-    while (canPlace(shape, pieceRow + 1, pieceCol))
-    {
-        pieceRow++;
-    }
-    lockPiece();
-    SpawnNewPiece();
-}
 // Feature 6: Update level every 10 lines and increase drop speed
 void updateLevel()
 {
@@ -272,6 +230,35 @@ void checkGameOver(const char shape[4][4])
     }
 }
 
+
+void fallDown()
+{
+    if (canPlace(shape, pieceRow + 1, pieceCol))
+    {
+        pieceRow++;
+    }
+    else
+    {
+        lockPiece();
+        spawnPiece();
+        updateLevel();
+        checkGameOver(shape);
+        if (gameOver) {
+            gameState = GAME_OVER;
+        }
+    }
+}
+    
+//PRESS SPACE TO DROP THE BLOCK
+void SpaceDown()
+{
+    while (canPlace(shape, pieceRow + 1, pieceCol))
+    {
+        pieceRow++;
+    }
+    lockPiece();
+    spawnPiece();
+}
 
 
 // Feature 6: Draw score, lines, level, and next piece on the right side panel
@@ -321,6 +308,7 @@ void startNewGame()
     level = 1;
     dropSpeed = START_SPEED;
     gameOver = false;
+    next_Piece = rand() % 7;
     spawnPiece();
     checkGameOver(shape);
 }
@@ -454,7 +442,7 @@ void drawPlaying(sf::RenderWindow& window, const sf::Font& font)
 int main()
 {
     // CHANGES IN MAIN:
-    //1) NOW THE GAME CAN ALSO E OPERATED WITH WSAD KEYS
+    //1) NOW THE GAME CAN ALSO BE OPERATED WITH WSAD KEYS
     //2) CALLING MY NEW FUNCTIONS OF FEATURE 3 AND PREVIOUS FUNCTION 2
     if (!loadPieces())
     {
@@ -473,7 +461,6 @@ int main()
 
     sf::RectangleShape block({ CELL - 2, CELL - 2 });
 
-    spawnPiece();
     int fallcounter = 0;
     int fallSpeed = 30;
     while (window.isOpen())
@@ -544,7 +531,7 @@ int main()
         case PLAYING:
             updatePlaying(pressedKey);
             fallcounter++;
-            if (fallcounter >= fallSpeed)
+            if (fallcounter >= dropSpeed)
             {
                 fallDown();
                 fallcounter = 0;
