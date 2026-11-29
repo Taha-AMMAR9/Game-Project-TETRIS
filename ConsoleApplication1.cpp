@@ -108,7 +108,8 @@ void drawPiece(sf::RenderWindow& window)
 // FEATURE 3 : Drawpiece function draws a function from pieces file and this function spawns it in game
 void spawnPiece()
 {
-    currentPiece = 0;
+    currentPiece = next_Piece;
+    next_Piece = rand() % 7;
 
     for (int i = 0; i < 4; i++)
     {
@@ -157,9 +158,25 @@ void rotateShape(char shape[4][4], char newshape[4][4])
     }
 }
 //STARTING FEATURE 4 OF FALLING AND LOCKING THE SHAPES 
-
+bool canMove(int newrow, int newcol)
+{
+    for (int i = 0;i < 4;i++) {
+        for (int j = 0;j < 4;j++)
+        {
+            if (shape[i][j] == '#')
+            {
+                int newBoardRow = newrow + i;
+                int  newBoardCol = newcol + j;
+                if (newBoardRow >= 10 || newBoardCol < 0 || newBoardRow >= 20)
+                    return false;
+                if (board[newBoardRow][newBoardCol] != 0)
+                    return false;
+            }
+        }
+    }
+    return true;
+}
 //LOCKIN THE SHAPES
-
 void lockPiece()
 {
     for (int r = 0; r < 4; r++)
@@ -174,6 +191,49 @@ void lockPiece()
             }
         }
     }
+}
+//Loading Shape for New Piece
+void loadShape(int p)
+{
+    for (int i = 0;i < 4;i++) {
+        for (int j = 0;j < 4;j++)
+            shape[i][j] = pieces[p][i][j];
+    }
+}
+//Spawning new piece
+void SpawnNewPiece()
+{
+    currentPiece = next_Piece;
+    next_Piece = rand() % 7;
+    pieceRow = 0;
+    pieceCol = 3;
+    loadShape(currentPiece);
+
+}
+//FAlling Down the piece
+void fallDown()
+{
+    if (canPlace(shape, pieceRow + 1, pieceCol))
+    {
+        pieceRow++;
+    }
+    else
+    {
+        lockPiece();
+        SpawnNewPiece();
+        /*updateLevel();*/
+        /*checkGameOver(shape);*/
+    }
+}
+//Down AT Space
+void SpaceDown()
+{
+    while (canPlace(shape, pieceRow + 1, pieceCol))
+    {
+        pieceRow++;
+    }
+    lockPiece();
+    SpawnNewPiece();
 }
 // Feature 6: Update level every 10 lines and increase drop speed
 void updateLevel()
@@ -403,6 +463,9 @@ int main()
 
     sf::RectangleShape block({ CELL - 2, CELL - 2 });
 
+    spawnPiece();
+    int fallcounter = 0;
+    int fallSpeed = 30;
     while (window.isOpen())
     {
         Key pressedKey = NONE;
@@ -434,11 +497,16 @@ int main()
                 }
                 else if (gameState == PLAYING)
                 {
-                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A)) pressedKey = LEFT;
-                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) pressedKey = RIGHT;
-                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S)) pressedKey = DOWN;
-                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W)) pressedKey = ROTATE;
-                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space)) pressedKey = DROP;
+                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
+                        pressedKey = LEFT;
+                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D))
+                        pressedKey = RIGHT;
+                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S))
+                        pressedKey = DOWN;
+                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W))
+                        pressedKey = ROTATE;
+                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space))
+                        pressedKey = DROP;
                     else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape))
                     {
                         saveGame();
@@ -457,6 +525,16 @@ int main()
             break;
         case PLAYING:
             updatePlaying(pressedKey);
+            fallcounter++;
+            if (fallcounter >= fallSpeed)
+            {
+                fallDown();
+                fallcounter = 0;
+            }
+            if (pressedKey == DROP)
+            {
+                SpaceDown();
+            }
             drawPlaying(window, font);
             break;
         }
