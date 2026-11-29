@@ -315,17 +315,31 @@ void startNewGame()
 // Feature 7:main menu (New Game, Continue, Exit)
 void drawMenu(sf::RenderWindow& window, const sf::Font& font)
 {
-    drawText(window, font, "TETRIS", 48, sf::Color::Cyan, 170.f, 140.f);
-    drawText(window, font, "1. New Game (N)", 22, sf::Color::White, 155.f, 260.f);
-    drawText(window, font, "2. Continue (C)", 22, sf::Color(180, 190, 210), 155.f, 310.f);
-    drawText(window, font, "3. Exit (Esc)", 22, sf::Color(150, 150, 150), 155.f, 360.f);
+    sf::RectangleShape border({ 440.f, 540.f });
+    border.setPosition({ 40.f, 50.f });
+    border.setFillColor(sf::Color(20, 20, 35));
+    border.setOutlineThickness(2.f);
+    border.setOutlineColor(sf::Color::Cyan);
+    window.draw(border);
+
+    drawText(window, font, "TETRIS", 52, sf::Color::Cyan, 165.f, 120.f);
+    drawText(window, font, "1. New Game (N)", 24, sf::Color::White, 155.f, 250.f);
+    drawText(window, font, "2. Continue (C)", 24, sf::Color::White, 155.f, 305.f);
+    drawText(window, font, "3. Exit (Esc)", 24, sf::Color::White, 155.f, 360.f);
 }
 // Feature 7: Game Over screen with Press Enter
 void drawGameOver(sf::RenderWindow& window, const sf::Font& font)
 {
-    drawText(window, font, "GAME OVER", 42, sf::Color::Red, 135.f, 170.f);
-    drawText(window, font, "Final Score: " + to_string(score), 24, sf::Color::White, 155.f, 260.f);
-    drawText(window, font, "Press Enter", 22, sf::Color::Yellow, 185.f, 340.f);
+    sf::RectangleShape border({ 440.f, 540.f });
+    border.setPosition({ 40.f, 50.f });
+    border.setFillColor(sf::Color(20, 20, 35));
+    border.setOutlineThickness(2.f);
+    border.setOutlineColor(sf::Color::Red);
+    window.draw(border);
+
+    drawText(window, font, "GAME OVER", 44, sf::Color::Red, 125.f, 150.f);
+    drawText(window, font, "Final Score: " + to_string(score), 26, sf::Color::White, 165.f, 260.f);
+    drawText(window, font, "Press Enter", 24, sf::Color::Yellow, 185.f, 350.f);
 }
 //feature 8 saves the game in savegame.txt
 void saveGame()
@@ -456,8 +470,7 @@ int main()
         cout << "Error: arial.ttf not found!" << endl;
         return 1;
     }
-    sf::RenderWindow window(sf::VideoMode({ 520, 640 }), "Tetris");
-    window.setFramerateLimit(60);
+    sf::RenderWindow window(sf::VideoMode({ 520, 640 }), "Tetris", sf::Style::Titlebar | sf::Style::Close);    window.setFramerateLimit(60);
 
     sf::RectangleShape block({ CELL - 2, CELL - 2 });
 
