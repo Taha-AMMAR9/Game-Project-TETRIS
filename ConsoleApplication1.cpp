@@ -31,6 +31,7 @@ int pieceCol = 3;
 
 int dropSpeed = START_SPEED;
 bool gameOver = false;
+int fallCounter = 0;
 
 sf::Color colors[8] = {
     sf::Color(25, 25, 45),
@@ -452,6 +453,66 @@ void drawPlaying(sf::RenderWindow& window, const sf::Font& font)
     drawPiece(window);
     drawSidePanel(window, font);
 }
+// Handle keyboard input for MENU, PLAYING, and GAME_OVER states
+void handleKeyPress(sf::RenderWindow& window)
+{
+    switch (gameState)
+    {
+    case MENU:
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::N) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Num1))
+        {
+            startNewGame();
+            gameState = PLAYING;
+        }
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Num2))
+        {
+            if (loadGame())
+            {
+                updateLevel();
+                fallCounter = 0;
+                gameOver = false;
+                spawnPiece();
+                gameState = PLAYING;
+            }
+        }
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Num3))
+            window.close();
+        break;
+
+    case PLAYING:
+        if ((sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A)) && canPlace(shape, pieceRow, pieceCol - 1))
+            pieceCol--;
+        else if ((sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) && canPlace(shape, pieceRow, pieceCol + 1))
+            pieceCol++;
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S))
+            fallDown();
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W))
+        {
+            char newShape[4][4];
+            rotateShape(shape, newShape);
+            if (canPlace(newShape, pieceRow, pieceCol))
+                for (int r = 0; r < 4; r++)
+                    for (int c = 0; c < 4; c++)
+                        shape[r][c] = newShape[r][c];
+        }
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space))
+            SpaceDown();
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape))
+        {
+            saveGame();
+            gameState = MENU;
+        }
+        break;
+
+    case GAME_OVER:
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter))
+        {
+            clearSave();
+            gameState = MENU;
+        }
+        break;
+    }
+}
 
 int main()
 {
@@ -470,68 +531,18 @@ int main()
         cout << "Error: arial.ttf not found!" << endl;
         return 1;
     }
-    sf::RenderWindow window(sf::VideoMode({ 520, 640 }), "Tetris", sf::Style::Titlebar | sf::Style::Close);    window.setFramerateLimit(60);
 
-    sf::RectangleShape block({ CELL - 2, CELL - 2 });
+    sf::RenderWindow window(sf::VideoMode({ 520, 640 }), "Tetris", sf::Style::Titlebar | sf::Style::Close);
+    window.setFramerateLimit(60);
 
-    int fallcounter = 0;
-    int fallSpeed = 30;
     while (window.isOpen())
     {
-        Key pressedKey = NONE;
-
         while (const std::optional event = window.pollEvent())
         {
             if (event->is<sf::Event::Closed>())
                 window.close();
             else if (event->is<sf::Event::KeyPressed>())
-            {
-                if (gameState == MENU)
-                {
-                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::N) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Num1))
-                    {
-                        startNewGame();
-                        gameState = PLAYING;
-                    }
-                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Num2))
-                    {
-                        if (loadGame())
-                        {
-                            updateLevel();
-                            spawnPiece();
-                            gameState = PLAYING;
-                        }
-                    }
-                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Num3))
-                        window.close();
-                }
-                else if (gameState == PLAYING)
-                {
-                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
-                        pressedKey = LEFT;
-                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D))
-                        pressedKey = RIGHT;
-                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S))
-                        pressedKey = DOWN;
-                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W))
-                        pressedKey = ROTATE;
-                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space))
-                        pressedKey = DROP;
-                    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape))
-                    {
-                        saveGame();
-                        gameState = MENU;
-                    }
-                }
-                else if (gameState == GAME_OVER)
-                {
-                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter))
-                    {
-                        clearSave();
-                        gameState = MENU;
-                    }
-                }
-            }
+                handleKeyPress(window);
         }
 
         window.clear(sf::Color::Black);
@@ -542,16 +553,11 @@ int main()
             drawMenu(window, font);
             break;
         case PLAYING:
-            updatePlaying(pressedKey);
-            fallcounter++;
-            if (fallcounter >= dropSpeed)
+            fallCounter++;
+            if (fallCounter >= dropSpeed)
             {
                 fallDown();
-                fallcounter = 0;
-            }
-            if (pressedKey == DROP)
-            {
-                SpaceDown();
+                fallCounter = 0;
             }
             drawPlaying(window, font);
             break;
