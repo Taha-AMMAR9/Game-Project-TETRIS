@@ -332,6 +332,13 @@ void drawMenu(sf::RenderWindow& window, const sf::Font& font)
     drawText(window, font, "2. Continue (C)", 22, sf::Color(180, 190, 210), 155.f, 310.f);
     drawText(window, font, "3. Exit (Esc)", 22, sf::Color(150, 150, 150), 155.f, 360.f);
 }
+// Feature 7: Game Over screen with Press Enter
+void drawGameOver(sf::RenderWindow& window, const sf::Font& font)
+{
+    drawText(window, font, "GAME OVER", 42, sf::Color::Red, 135.f, 170.f);
+    drawText(window, font, "Final Score: " + to_string(score), 24, sf::Color::White, 155.f, 260.f);
+    drawText(window, font, "Press Enter", 22, sf::Color::Yellow, 185.f, 340.f);
+}
 //feature 8 saves the game in savegame.txt
 void saveGame()
 {
@@ -408,6 +415,9 @@ void updatePlaying(Key pressedKey)
             updateLevel();
             spawnPiece();
             checkGameOver(shape);
+            if (gameOver)
+                gameState = GAME_OVER;
+
         }
     }
 
@@ -513,6 +523,14 @@ int main()
                         gameState = MENU;
                     }
                 }
+                else if (gameState == GAME_OVER)
+                {
+                    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Enter))
+                    {
+                        clearSave();
+                        gameState = MENU;
+                    }
+                }
             }
         }
 
@@ -536,6 +554,9 @@ int main()
                 SpaceDown();
             }
             drawPlaying(window, font);
+            break;
+        case GAME_OVER:
+            drawGameOver(window, font);
             break;
         }
 
