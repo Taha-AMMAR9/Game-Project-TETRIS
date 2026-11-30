@@ -262,8 +262,8 @@ void fallDown()
     {
         lockPiece();
         clearLines();
-        spawnPiece();
         updateLevel();
+        spawnPiece();
         checkGameOver(shape);
         if (gameOver) {
             gameState = GAME_OVER;
@@ -368,7 +368,7 @@ void drawGameOver(sf::RenderWindow& window, const sf::Font& font)
 //feature 8 saves the game in savegame.txt
 void saveGame()
 {
-    std::ofstream fout("savegame.txt");
+    ofstream fout("savegame.txt");
     if (!fout)
         return;
 
@@ -382,7 +382,7 @@ void saveGame()
     {
         for (int c = 0; c < COLS; c++)
         {
-            fout << board[r][c] << (c < COLS - 1 ? " " : "");
+            fout << board[r][c] << " ";
         }
         fout << "\n";
     }
@@ -392,7 +392,7 @@ void saveGame()
 // Feature 8:Returns true if a valid save existed and loaded, false otherwise
 bool loadGame()
 {
-    std::ifstream fin("savegame.txt");
+    ifstream fin("savegame.txt");
     if (!fin)
         return false;
 
@@ -419,7 +419,7 @@ bool loadGame()
 // feature 8:Empty savegame.txt when a game ends
 void clearSave()
 {
-    std::ofstream fout("savegame.txt", std::ios::trunc);
+    std::ofstream fout("savegame.txt");
     fout.close();
 }
 
