@@ -178,8 +178,9 @@ void lockPiece()
 // Feature 6: Update level every 10 lines and increase drop speed
 void updateLevel()
 {
+    // Integer division drops the remainder  0 - 9 lines & Level 1, 10 - 19 & Level 2, etc.
     level = (linesCleared / 10) + 1;
-
+    // Reduce frames between drops as level increases, but never go below MAX_SPEED (5 frames)
     dropSpeed = START_SPEED - (level - 1) * SPEED_CHANGE;
     if (dropSpeed < MAX_SPEED)
     {
@@ -196,11 +197,13 @@ void checkGameOver(const char shape[4][4])
         {
             if (shape[r][c] == '#')
             {
+                // Translate 4x4 piece cell to its spawn position on the 20x10 board
                 int row = START_ROW + r;
                 int col = START_COL + c;
 
                 if (row >= 0 && row < ROWS && col >= 0 && col < COLS)
                 {
+                    // If the spawn cell is already occupied by a block, the game ends
                     if (board[row][col] != 0)
                     {
                         gameOver = true;
@@ -396,7 +399,7 @@ bool loadGame()
     if (!fin)
         return false;
 
-    // Checking , file is empty or not
+    // Checking , file is empty or not and reurns false if it is empty
     if (!(fin >> score >> linesCleared >> level))
         return false;
 
@@ -419,6 +422,7 @@ bool loadGame()
 // feature 8:Empty savegame.txt when a game ends
 void clearSave()
 {
+    // Opening a file with ofstream automatically erases its old content, leaving savegame.txt empty
     std::ofstream fout("savegame.txt");
     fout.close();
 }
@@ -454,6 +458,7 @@ void handleKeyPress(sf::RenderWindow& window)
         {
             if (loadGame())
             {
+                // Recalculate dropSpeed from loaded level and reset frame counter before resuming
                 updateLevel();
                 fallCounter = 0;
                 gameOver = false;
