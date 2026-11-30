@@ -158,25 +158,6 @@ void rotateShape(char shape[4][4], char newshape[4][4])
         }
     }
 }
-//STARTING FEATURE 4 OF FALLING AND LOCKING THE SHAPES 
-bool canMove(int newrow, int newcol)
-{
-    for (int i = 0;i < 4;i++) {
-        for (int j = 0;j < 4;j++)
-        {
-            if (shape[i][j] == '#')
-            {
-                int newBoardRow = newrow + i;
-                int  newBoardCol = newcol + j;
-                if (newBoardRow >= 10 || newBoardCol < 0 || newBoardRow >= 20)
-                    return false;
-                if (board[newBoardRow][newBoardCol] != 0)
-                    return false;
-            }
-        }
-    }
-    return true;
-}
 //LOCKIN THE SHAPES
 void lockPiece()
 {
@@ -339,10 +320,6 @@ void drawSidePanel(sf::RenderWindow& window, const sf::Font& font)
     }
 }
 
-enum Key { NONE, LEFT, RIGHT, DOWN, ROTATE, DROP };
-
-
-
 // Feature 7: Reset everything for a brand-new game
 void startNewGame()
 {
@@ -446,43 +423,6 @@ void clearSave()
     fout.close();
 }
 
-void updatePlaying(Key pressedKey)
-{
-    if (pressedKey == LEFT && canPlace(shape, pieceRow, pieceCol - 1))
-        pieceCol--;
-
-    if (pressedKey == RIGHT && canPlace(shape, pieceRow, pieceCol + 1))
-        pieceCol++;
-
-    if (pressedKey == DOWN)
-    {
-        if (canPlace(shape, pieceRow + 1, pieceCol))
-            pieceRow++;
-        else
-        {
-            lockPiece();
-            updateLevel();
-            spawnPiece();
-            checkGameOver(shape);
-            if (gameOver)
-                gameState = GAME_OVER;
-
-        }
-    }
-
-    if (pressedKey == ROTATE)
-    {
-        char newshape[4][4];
-        rotateShape(shape, newshape);
-
-        if (canPlace(newshape, pieceRow, pieceCol))
-        {
-            for (int r = 0; r < 4; r++)
-                for (int c = 0; c < 4; c++)
-                    shape[r][c] = newshape[r][c];
-        }
-    }
-}
 void drawPlaying(sf::RenderWindow& window, const sf::Font& font)
 {
     sf::RectangleShape block({ CELL - 2, CELL - 2 });
